@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital-Forscher-Mission · TMG Marbach</title>
+<style>
+:root{
+  --ink:#1b1d3a; --muted:#5d6185; --soft:#f1f2ff; --line:#dfe2f3;
+  --c-tipp:#ff8a00; --c-robo:#12b36a; --c-safe:#2f7bff; --c-ki:#a63dff; --c-pixel:#e0a800;
+  --ok:#12b36a; --bad:#ff4058;
+  --fp:#c7a2ff; --fr:#86ccff; --fm:#74e3b4; --fi:#ffc478;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);font-size:18px;line-height:1.45;
+  background-color:#0b1033;
+  background-image:
+    radial-gradient(1.6px 1.6px at 30px 40px,#fff 50%,transparent 52%),
+    radial-gradient(1.2px 1.2px at 140px 120px,#dfe8ff 50%,transparent 52%),
+    radial-gradient(1.8px 1.8px at 250px 60px,#fff 50%,transparent 52%),
+    radial-gradient(1.2px 1.2px at 330px 190px,#fff 50%,transparent 52%),
+    radial-gradient(1.4px 1.4px at 80px 200px,#ffe9a8 50%,transparent 52%),
+    linear-gradient(160deg,#0b1033 0%,#1e1460 55%,#3a1170 100%);
+  background-size:360px 240px,360px 240px,360px 240px,360px 240px,360px 240px,100% 100%;
+  background-attachment:fixed;}
+.wrap{max-width:1120px;margin:0 auto;padding:16px}
+.hidden{display:none!important}
+
+/* Kopfzeile */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;padding:10px 16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:18px;margin-bottom:16px;flex-wrap:wrap}
+.tb-logo{font-weight:800;font-size:20px;letter-spacing:.5px}
+.tb-badges{display:flex;gap:6px}
+.tb-b{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);font-size:20px;filter:grayscale(1);opacity:.45}
+.tb-b.on{filter:none;opacity:1;background:#fff;box-shadow:0 0 12px rgba(255,220,100,.8)}
+.tb-name{font-weight:700;background:rgba(255,255,255,.15);padding:6px 14px;border-radius:999px}
+
+/* Buttons */
+.btn{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:14px;padding:12px 22px;cursor:pointer;color:#fff;background:var(--mc,var(--c-safe));box-shadow:0 5px 0 rgba(0,0,0,.22);transition:transform .08s,box-shadow .08s,filter .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.big{font-size:22px;padding:15px 28px}
+.btn.ghost{background:#e8e9fb;color:var(--ink)}
+.btn.okbtn{background:var(--ok)} .btn.badbtn{background:var(--bad)}
+.btn.obst{background:#f0454b} .btn.gem{background:#2a9f47}
+.btn:focus-visible,.mcard:focus-visible,.cmd:focus-visible{outline:4px solid #ffd43b;outline-offset:2px}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:14px 0 4px}
+
+/* Grundbausteine */
+.panel{background:#fff;border-radius:22px;padding:20px 24px;box-shadow:0 12px 30px rgba(0,0,0,.25);margin-bottom:16px}
+.panel h3{margin:0 0 8px;font-size:24px}
+.center{text-align:center}
+.narrow{max-width:780px;margin-left:auto;margin-right:auto}
+.muted{color:var(--muted)} .small{font-size:15px}
+.pill{display:inline-block;background:var(--soft);border-radius:999px;padding:5px 14px;font-weight:700;font-size:16px;margin:4px 0}
+.fb{border-radius:16px;padding:14px 18px;margin:14px 0;text-align:left;font-size:18px}
+.fb.good{background:#e3f9ee;border:2px solid #9be3bf}
+.fb.bad{background:#ffe9ec;border:2px solid #ffb3bf}
+.lesson{background:#fff7d6;border:2px dashed #f0b400;border-radius:16px;padding:14px 18px;margin:14px 0;text-align:left}
+.msg{min-height:28px;margin-top:12px;font-size:18px;border-radius:14px}
+.msg.good,.msg.bad,.msg.warn{padding:12px 16px}
+.msg.good{background:#e3f9ee} .msg.bad{background:#ffe9ec} .msg.warn{background:#fff3d6}
+.case{font-size:24px;font-weight:700;background:var(--soft);border-radius:18px;padding:22px;margin:14px 0;line-height:1.35}
+.big-emoji{font-size:64px;line-height:1.1}
+.result{font-size:24px;margin:8px 0}
+.rank{display:inline-block;background:var(--mc);color:#fff;font-weight:800;padding:6px 16px;border-radius:999px;font-size:22px}
+.float{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes pop{50%{transform:scale(1.12)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+/* Startseite */
+.hero{display:grid;grid-template-columns:230px 1fr;gap:26px;align-items:center;background:#fff;border-radius:28px;padding:28px 34px;box-shadow:0 20px 50px rgba(0,0,0,.35);margin-top:3vh;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;right:-90px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#ffe27a,#ffb703 60%,transparent 61%);opacity:.3}
+.hero-byte{display:flex;justify-content:center}
+.hero h1{font-size:46px;line-height:1.05;margin:8px 0 10px;color:#3b1fa8}
+.kicker{display:inline-block;background:#3b1fa8;color:#fff;font-weight:700;font-size:14px;padding:4px 12px;border-radius:999px;letter-spacing:.5px;text-transform:uppercase}
+.lead{font-size:19px;margin:0 0 14px;position:relative}
+.mini{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.mini span{padding:6px 12px;border-radius:999px;color:#fff;font-weight:700;font-size:15px}
+.lbl{font-weight:800;display:block;margin-bottom:6px}
+.namerow{display:flex;gap:12px;flex-wrap:wrap}
+.namerow input{flex:1;min-width:200px;font:inherit;font-size:22px;padding:12px 16px;border:3px solid var(--line);border-radius:14px}
+.namerow input:focus{outline:none;border-color:#3b1fa8}
+.err{color:var(--bad);font-weight:700;min-height:26px;margin-top:6px}
+.linkbtn{display:inline-block;background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:15px;cursor:pointer;margin:6px}
+.foot{text-align:center;margin-top:18px}
+
+/* Basis */
+.byte-say{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.bubble{position:relative;background:#fff;border-radius:20px;padding:14px 20px;font-size:19px;box-shadow:0 10px 24px rgba(0,0,0,.25);flex:1}
+.bubble::before{content:'';position:absolute;left:-15px;top:50%;margin-top:-10px;border-top:10px solid transparent;border-bottom:10px solid transparent;border-right:16px solid #fff}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:20px 18px}
+.mcard{font:inherit;text-align:left;display:flex;align-items:center;gap:16px;background:#fff;border:0;border-radius:22px;padding:18px 20px;cursor:pointer;box-shadow:0 7px 0 var(--mc),0 14px 28px rgba(0,0,0,.25);transition:transform .15s;color:var(--ink);position:relative}
+.mcard:hover{transform:translateY(-4px) rotate(-.4deg)}
+.mc-icon{flex:none;width:78px;height:78px;border-radius:20px;background:var(--mc);display:flex;align-items:center;justify-content:center;font-size:42px}
+.mc-text{flex:1}
+.mc-num{font-size:14px;font-weight:800;color:var(--mc);text-transform:uppercase;letter-spacing:.5px}
+.mc-title{font-size:24px;font-weight:800;line-height:1.1}
+.mc-sub{color:var(--muted);font-size:16px}
+.mc-status{flex:none;font-weight:800;font-size:15px;padding:6px 12px;border-radius:999px;background:var(--soft)}
+.mcard.done .mc-status{background:#dff7ea;color:#0b7a46}
+.mcard.done::after{content:'✓';position:absolute;top:-10px;right:-10px;width:38px;height:38px;border-radius:50%;background:var(--ok);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:22px;border:3px solid #fff}
+.mcard.locked{cursor:not-allowed;opacity:.8}
+.mcard.locked:hover{transform:none}
+.mcard.certcard{background:linear-gradient(135deg,#fff3c4,#fff 70%)}
+
+/* Missionskopf */
+.m-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;color:#fff;flex-wrap:wrap}
+.back{font:inherit;font-weight:700;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:8px 14px;cursor:pointer}
+.m-title{font-size:26px;font-weight:800;flex:1;display:flex;align-items:center;gap:12px}
+.m-icon{width:48px;height:48px;border-radius:14px;background:var(--mc);display:inline-flex;align-items:center;justify-content:center;font-size:26px}
+.steps{display:flex;gap:6px}
+.steps span{width:30px;height:10px;border-radius:5px;background:rgba(255,255,255,.25)}
+.steps span.d{background:var(--mc)} .steps span.c{background:#fff}
+
+/* Tastatur */
+.tips{text-align:left;max-width:640px;margin:10px auto;padding-left:0;list-style:none}
+.tips li{margin:6px 0;background:var(--soft);padding:8px 14px;border-radius:12px}
+.word{font-family:Consolas,"Courier New",monospace;font-size:58px;font-weight:800;letter-spacing:8px;margin:4px 0;min-height:78px}
+.word span{color:#c3c6dd}
+.word span.ok{color:var(--ok)}
+.word span.cur{color:var(--ink);border-bottom:6px solid var(--mc)}
+.word.shake{animation:shake .3s}
+.word.pop{animation:pop .35s}
+.hint{min-height:32px;margin-bottom:10px;font-size:18px}
+.fh{padding:2px 10px;border-radius:999px}
+.kb{display:inline-flex;flex-direction:column;gap:6px;padding:14px;background:#262a52;border-radius:18px;margin-top:4px}
+.kb-row{display:flex;gap:6px}
+.kb-row.r1{padding-left:22px}.kb-row.r2{padding-left:34px}.kb-row.r3{padding-left:52px}
+.key{position:relative;width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;color:#1b1d3a;border-bottom:4px solid rgba(0,0,0,.25);transition:transform .1s}
+.f-lp,.f-rp{background:var(--fp)} .f-lr,.f-rr{background:var(--fr)} .f-lm,.f-rm{background:var(--fm)} .f-li,.f-ri{background:var(--fi)}
+.key.space{width:290px;margin:0 auto;background:#d9dcec;font-size:13px}
+.key.bump::after{content:'';position:absolute;bottom:5px;left:50%;width:12px;height:3px;margin-left:-6px;background:#1b1d3a;border-radius:2px}
+.key.next{transform:scale(1.18);z-index:2;box-shadow:0 0 0 4px #fff,0 0 22px 8px rgba(255,255,255,.75);animation:glow 1s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 4px #fff,0 0 6px 2px rgba(255,255,255,.35)}}
+.key.wrong{background:var(--bad)!important;color:#fff}
+.legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.legend span{padding:3px 10px;border-radius:999px}
+.sprint-bar{display:flex;gap:12px;justify-content:center}
+.timebar{height:10px;background:#eceefa;border-radius:5px;overflow:hidden;max-width:520px;margin:8px auto}
+.timebar div{height:100%;width:100%;background:var(--mc);transition:width 1s linear}
+
+/* Roboter */
+.two{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(5,64px);gap:6px;padding:10px;background:#dff5e9;border-radius:16px;width:max-content;margin:10px 0}
+.cell{width:64px;height:64px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:38px;transition:background .2s}
+.cell.wall{background:#d9c7b3} .cell.goal{background:#fff1b3} .cell.trail{background:#bff0d6}
+.cmdpad{display:grid;grid-template-columns:repeat(3,96px);gap:8px;justify-content:center;margin:8px 0 12px}
+.cmd{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:14px;background:var(--c-robo);color:#fff;padding:6px 0 8px;cursor:pointer;box-shadow:0 4px 0 #0a7a47;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.cmd b{font-size:30px}
+.cmd:active{transform:translateY(3px);box-shadow:0 1px 0 #0a7a47}
+.cmd:disabled{opacity:.4;cursor:not-allowed}
+.prog{min-height:68px;display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:3px dashed #b9c0d9;border-radius:14px;background:#fafbff;align-content:flex-start}
+.chip{width:44px;height:44px;border-radius:10px;background:var(--c-robo);color:#fff;font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;position:relative}
+.chip small{position:absolute;top:1px;left:4px;font-size:10px;opacity:.85;font-weight:700}
+.chip.run{outline:4px solid #ffcc00;transform:scale(1.1)}
+.chip.err{background:var(--bad)}
+
+/* Internet-Detektiv */
+.example{background:var(--soft);border-radius:14px;padding:12px 16px;font-size:19px;margin:10px 0}
+.example code{background:#1b1d3a;color:#6bffb8;padding:3px 10px;border-radius:8px;font-size:20px;white-space:nowrap}
+.warnbox{background:#fff3d6;border-radius:14px;padding:10px 16px;margin:10px 0;font-size:17px}
+.pw{width:100%;font-family:Consolas,"Courier New",monospace;font-size:26px;padding:12px 16px;border:3px solid var(--line);border-radius:14px;margin-top:6px}
+.pw:focus{outline:none;border-color:var(--c-safe)}
+.meter{height:16px;background:#eceefa;border-radius:8px;overflow:hidden;margin:12px 0 6px}
+.meter div{height:100%;width:0;border-radius:8px;transition:width .3s,background .3s}
+.pw-label{font-weight:800;font-size:19px;min-height:28px}
+.checks{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.checks li{background:var(--soft);padding:6px 12px;border-radius:10px;font-size:16px}
+.checks li.yes{background:#e3f9ee}
+
+/* KI */
+.food{display:inline-block;background:var(--soft);border-radius:24px;padding:12px 44px;margin:10px 0}
+.food-e{font-size:84px;line-height:1.1}
+.food-n{font-size:24px;font-weight:800}
+.memory{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.membox{border:3px dashed #d9c2ff;border-radius:16px;padding:10px;min-height:96px;background:#fbf7ff}
+.memh{font-weight:800;font-size:15px;color:var(--c-ki)}
+.memc{font-size:38px;min-height:48px}
+.ktest{display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:10px 14px;margin:10px 0;animation:pop .35s;text-align:left}
+.ktest.good{background:#e3f9ee} .ktest.bad{background:#ffe9ec}
+.kt-e{font-size:52px;flex:none}
+.verdict{font-weight:900;white-space:nowrap}
+.dots{display:inline-block;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.spot{max-width:780px;margin:10px auto}
+.spot svg{width:100%;height:auto;border-radius:16px;cursor:crosshair;display:block;border:3px solid var(--line)}
+
+/* Pixel */
+.pixel-wrap{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start}
+.pgrid{display:inline-grid;grid-template-columns:auto repeat(7,42px);gap:5px;align-items:center;user-select:none;-webkit-user-select:none;touch-action:none}
+.pcode{font-family:Consolas,"Courier New",monospace;font-size:19px;font-weight:800;margin-right:10px;display:flex;gap:3px}
+.pcode i{font-style:normal;width:18px;text-align:center;border-radius:4px;color:#9aa0c4}
+.pcode i.one{background:#1b1d3a;color:#fff}
+.px{width:42px;height:42px;background:#fff;border:2px solid #cfd3ea;border-radius:7px;cursor:pointer}
+.px.on{background:#1b1d3a;border-color:#1b1d3a}
+
+/* Overlays */
+.overlay{position:fixed;inset:0;background:rgba(8,10,40,.72);display:flex;align-items:center;justify-content:center;z-index:500;padding:16px}
+.modal{background:#fff;border-radius:26px;padding:28px 32px;max-width:540px;width:100%;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.4);animation:pop .4s}
+.modal h2{margin:6px 0}
+.modal.wide{max-width:860px;text-align:left;max-height:90vh;overflow:auto;animation:none}
+.modal.wide h2{margin-top:0}
+.modal.wide h4{margin:16px 0 6px}
+.modal.wide ul{margin:4px 0;padding-left:22px}
+.modal.wide li{margin:4px 0}
+.ttab{width:100%;border-collapse:collapse;font-size:16px}
+.ttab td{border-top:1px solid var(--line);padding:7px 8px;vertical-align:top}
+.ttab td:first-child{white-space:nowrap;font-weight:700}
+.medal{font-size:64px;width:120px;height:120px;margin:0 auto 6px;border-radius:50%;background:radial-gradient(circle,#fff3b0,#ffcc33);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 8px #fff1b8}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:999}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation-name:fall;animation-timing-function:linear;animation-fill-mode:forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* Diplom */
+.cert{background:#fff;border-radius:18px;padding:16px;max-width:1040px;margin:0 auto 16px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.cert-inner{position:relative;border:5px solid #3b1fa8;border-radius:12px;padding:24px 40px 20px;text-align:center;outline:2px solid #ffb703;outline-offset:-13px;
+  background:radial-gradient(circle at 0 0,#ffe7b3 0,transparent 170px),radial-gradient(circle at 100% 100%,#eadcff 0,transparent 220px),#fff}
+.cert-byte{position:absolute;right:30px;top:22px}
+.cert-medal{position:absolute;left:34px;top:28px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,#fff3b0,#ffc22e);display:flex;align-items:center;justify-content:center;font-size:46px;box-shadow:0 0 0 6px #fff,0 0 0 9px #ffc22e}
+.cert-kicker{font-weight:800;color:#6a5cc7;letter-spacing:.5px;font-size:14px;text-transform:uppercase;padding:0 120px}
+.cert-title{font-size:46px;margin:4px 0 8px;color:#3b1fa8;letter-spacing:1px;line-height:1.1}
+.cert-p{margin:4px 0;font-size:19px}
+.cert-name{display:inline-block;font-size:48px;font-weight:900;color:#1b1d3a;border-bottom:3px solid #ffb703;padding:0 36px 2px;margin:4px 0 8px;line-height:1.15}
+.badges{display:flex;justify-content:center;gap:24px;margin:14px 0 10px}
+.badge{width:140px}
+.b-ic{width:68px;height:68px;margin:0 auto 6px;border-radius:50%;background:var(--bc);display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 0 0 4px #fff,0 0 0 7px var(--bc)}
+.b-t{font-weight:800;font-size:15px;line-height:1.15}
+.cert-extra{display:flex;justify-content:center;gap:28px;align-items:center;font-size:17px;margin:6px 0 2px;flex-wrap:wrap}
+.cert-art{display:inline-grid;grid-template-columns:repeat(7,7px);gap:1px;vertical-align:middle;margin-left:6px;padding:3px;background:#ddd;border-radius:4px}
+.cert-art i{width:7px;height:7px;background:#fff}
+.cert-art i.on{background:#1b1d3a}
+.cert-foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:20px;gap:20px}
+.sig{width:270px;text-align:center}
+.sig-line{border-bottom:2px solid #1b1d3a;min-height:28px;font-size:16px;white-space:nowrap}
+.sig-label{font-size:13px;color:var(--muted);margin-top:3px}
+.cert-welcome{text-align:center;font-weight:800;color:#a63dff;font-size:21px}
+
+@media screen and (max-width:860px){
+  .hero{grid-template-columns:1fr;text-align:center;padding:24px}
+  .hero h1{font-size:34px}
+  .namerow,.mini{justify-content:center}
+  .cards,.memory,.two,.pixel-wrap{grid-template-columns:1fr}
+  .checks{grid-template-columns:1fr}
+  .badges{flex-wrap:wrap}
+  .cert-kicker{padding:0}
+  .cert-byte,.cert-medal{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  body{background:#fff!important}
+  .topbar,.no-print,.overlay,.confetti{display:none!important}
+  .screen{display:none!important}
+  #s-cert{display:block!important}
+  .wrap{padding:0;max-width:none}
+  .cert{box-shadow:none;max-width:none;padding:0;margin:0;border-radius:0}
+  .cert-inner{height:186mm;overflow:hidden;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:20px 50px}
+  .cert-inner > *{flex:none}
+  .cert-foot{align-self:stretch;margin-top:0}
+  .cert-kicker{font-size:16px}
+  .cert-title{font-size:58px;margin:0}
+  .cert-p{font-size:21px;margin:0}
+  .cert-name{font-size:62px;margin:0}
+  .badges{margin:0;gap:34px}
+  .badge{width:160px}
+  .b-ic{width:88px;height:88px;font-size:44px}
+  .b-t{font-size:17px}
+  .cert-extra{font-size:19px;margin:0}
+  .cert-medal{width:110px;height:110px;font-size:56px;left:40px;top:36px}
+  .cert-byte{right:40px;top:30px}
+  .cert-byte svg{width:124px;height:124px}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .float{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Kopfzeile -->
+  <div class="topbar hidden no-print" id="topbar">
+    <div class="tb-logo">🚀 Digital-Forscher-Mission</div>
+    <div class="tb-badges" id="tb-badges"></div>
+    <div class="tb-name" id="tb-name"></div>
+  </div>
+
+  <!-- START -->
+  <section id="s-start" class="screen">
+    <div class="hero">
+      <div class="hero-byte" id="hero-byte"></div>
+      <div>
+        <span class="kicker">Grundschulforschertag an der TMG</span>
+        <h1>Werde Digital-Forscher! 🚀</h1>
+        <p class="lead">Hi! Ich bin <b>Byte</b>, der Roboter der Tobias-Mayer-Gemeinschaftsschule. Ich brauche deine Hilfe bei <b>4 Missionen</b> rund um Computer, Internet und Künstliche Intelligenz. Schaffst du alle, bekommst du dein eigenes <b>Digital-Forscher-Diplom</b>! 🏆</p>
+        <div class="mini">
+          <span style="background:var(--c-tipp)">⌨️ Tastatur-Ninja</span>
+          <span style="background:var(--c-robo)">🤖 Robo-Programmierer</span>
+          <span style="background:var(--c-safe)">🛡️ Internet-Detektiv</span>
+          <span style="background:var(--c-ki)">🧠 KI-Check</span>
+        </div>
+        <label class="lbl" for="nm">Wie heißt du?</label>
+        <div class="namerow">
+          <input id="nm" maxlength="24" placeholder="Dein Vorname" autocomplete="off" spellcheck="false">
+          <button class="btn big" style="--mc:#3b1fa8" onclick="start()">Mission starten 🚀</button>
+        </div>
+        <div class="err" id="nm-err"></div>
+      </div>
+    </div>
+    <div class="foot"><button class="linkbtn" onclick="openTeacher()">ℹ️ Infos für Lehrkräfte</button></div>
+  </section>
+
+  <!-- BASIS -->
+  <section id="s-hub" class="screen hidden">
+    <div class="byte-say"><div id="hub-byte"></div><div class="bubble" id="hub-say"></div></div>
+    <div class="cards" id="cards"></div>
+    <div class="foot">
+      <button class="linkbtn" onclick="openTeacher()">ℹ️ Infos für Lehrkräfte</button>
+      <button class="linkbtn" id="resetbtn" onclick="resetAll()">🔄 Neuer Spieler</button>
+    </div>
+  </section>
+
+  <!-- MISSION 1 -->
+  <section id="s-tipp" class="screen hidden" style="--mc:var(--c-tipp)">
+    <div class="m-head"><button class="back" onclick="go('hub')">⬅ Basis</button><div class="m-title"><span class="m-icon">⌨️</span>Mission 1: Tastatur-Ninja</div><div class="steps" id="st-tipp"></div></div>
+    <div id="b-tipp"></div>
+  </section>
+
+  <!-- MISSION 2 -->
+  <section id="s-robo" class="screen hidden" style="--mc:var(--c-robo)">
+    <div class="m-head"><button class="back" onclick="go('hub')">⬅ Basis</button><div class="m-title"><span class="m-icon">🤖</span>Mission 2: Robo-Programmierer</div><div class="steps" id="st-robo"></div></div>
+    <div id="b-robo"></div>
+  </section>
+
+  <!-- MISSION 3 -->
+  <section id="s-safe" class="screen hidden" style="--mc:var(--c-safe)">
+    <div class="m-head"><button class="back" onclick="go('hub')">⬅ Basis</button><div class="m-title"><span class="m-icon">🛡️</span>Mission 3: Internet-Detektiv</div><div class="steps" id="st-safe"></div></div>
+    <div id="b-safe"></div>
+  </section>
+
+  <!-- MISSION 4 -->
+  <section id="s-ki" class="screen hidden" style="--mc:var(--c-ki)">
+    <div class="m-head"><button class="back" onclick="go('hub')">⬅ Basis</button><div class="m-title"><span class="m-icon">🧠</span>Mission 4: KI-Check</div><div class="steps" id="st-ki"></div></div>
+    <div id="b-ki"></div>
+  </section>
+
+  <!-- BONUS -->
+  <section id="s-pixel" class="screen hidden" style="--mc:var(--c-pixel)">
+    <div class="m-head"><button class="back" onclick="go('hub')">⬅ Basis</button><div class="m-title"><span class="m-icon">⭐</span>Bonus: Pixel-Code</div><div class="steps" id="st-pixel"></div></div>
+    <div id="b-pixel"></div>
+  </section>
+
+  <!-- DIPLOM -->
+  <section id="s-cert" class="screen hidden">
+    <div class="cert">
+      <div class="cert-inner">
+        <div class="cert-medal">🏆</div>
+        <div class="cert-byte" id="cert-byte"></div>
+        <div class="cert-kicker">Tobias-Mayer-Gemeinschaftsschule Marbach am Neckar</div>
+        <h1 class="cert-title">Digital-Forscher-Diplom</h1>
+        <p class="cert-p">Hiermit bestätigen wir feierlich, dass</p>
+        <div class="cert-name" id="c-name"></div>
+        <p class="cert-p">beim <b>Grundschulforschertag</b> alle vier Missionen im Fach <b>Informatik und Medienbildung</b> gemeistert hat:</p>
+        <div class="badges">
+          <div class="badge" style="--bc:var(--c-tipp)"><div class="b-ic">⌨️</div><div class="b-t">Tastatur-Ninja</div></div>
+          <div class="badge" style="--bc:var(--c-robo)"><div class="b-ic">🤖</div><div class="b-t">Robo-Programmierer</div></div>
+          <div class="badge" style="--bc:var(--c-safe)"><div class="b-ic">🛡️</div><div class="b-t">Internet-Detektiv</div></div>
+          <div class="badge" style="--bc:var(--c-ki)"><div class="b-ic">🧠</div><div class="b-t">KI-Checker</div></div>
+        </div>
+        <div class="cert-extra">
+          <div id="c-rankbox">⌨️ Tastatur-Rang: <b id="c-rank"></b></div>
+          <div id="c-bonus" class="hidden">⭐ Bonus: <b>Pixel-Profi</b> <span class="cert-art" id="c-art"></span></div>
+        </div>
+        <div class="cert-foot">
+          <div class="sig"><div class="sig-line" id="c-date"></div><div class="sig-label">Ort, Datum</div></div>
+          <div class="cert-welcome">Wir freuen uns auf dich an der TMG!&nbsp;💜</div>
+          <div class="sig"><div class="sig-line">&nbsp;</div><div class="sig-label">Unterschrift</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="btnrow no-print">
+      <button class="btn ghost" onclick="go('hub')">⬅ Zurück zur Basis</button>
+      <button class="btn big" style="--mc:#3b1fa8" onclick="window.print()">🖨️ Diplom drucken</button>
+    </div>
+  </section>
+</div>
+
+<!-- Abzeichen-Fenster -->
+<div class="overlay hidden" id="win">
+  <div class="modal">
+    <div class="medal" id="win-icon">🏅</div>
+    <h2 id="win-title">Mission geschafft!</h2>
+    <p id="win-text"></p>
+    <button class="btn big" style="--mc:#3b1fa8" onclick="closeWin()">Zurück zur Basis 🚀</button>
+  </div>
+</div>
+
+<!-- Infos für Lehrkräfte -->
+<div class="overlay hidden" id="teacher" onclick="if(event.target===this)closeTeacher()">
+  <div class="modal wide">
+    <h2>ℹ️ Infos für Lehrkräfte</h2>
+    <p><b>Dauer:</b> 4 Missionen à ca. 7–8 Minuten (Reihenfolge frei) = ca. 30–35 Minuten. Für schnelle Kinder gibt es eine Bonus-Mission. Nach allen 4 Missionen schaltet sich das Diplom frei (drucken oder als PDF speichern).</p>
+    <h4>Bezug zum Fach Informatik und Medienbildung (Klasse 5/6)</h4>
+    <table class="ttab">
+      <tr><td>⌨️ Tastatur-Ninja</td><td>Digitale Geräte bedienen: Grundstellung im Zehnfingersystem, Fingerzuordnung, Texteingabe (Training + 60-Sekunden-Sprint)</td></tr>
+      <tr><td>🤖 Robo-Programmierer</td><td>Algorithmen verstehen, nachvollziehen und erstellen: Befehlsfolgen planen, ausführen, Fehler finden (Debugging); 3 Level</td></tr>
+      <tr><td>🛡️ Internet-Detektiv</td><td>Sicher im Netz, Datenschutz und Datensicherheit: Kontakt mit Fremden, Fake-Gewinnspiele, private Daten, Recht am eigenen Bild, starke Passwörter (Satz-Trick)</td></tr>
+      <tr><td>🧠 KI-Check</td><td>Erste Einblicke in die Funktionsweise von KI: Die Kinder trainieren selbst ein Modell (Obst/Gemüse) und sehen, wie falsche Trainingsdaten zu Fehlern führen; KI-Bilder erkennen; KI-Mythen prüfen</td></tr>
+      <tr><td>⭐ Bonus: Pixel-Code</td><td>Daten und Codierung: Bilder als Pixel mit 0 und 1 entschlüsseln und selbst codieren (das eigene Pixelbild erscheint auf dem Diplom)</td></tr>
+    </table>
+    <h4>Technik</h4>
+    <ul>
+      <li>Eine einzige HTML-Datei, läuft auch ohne Internet. Es werden <b>keine Daten gesendet oder dauerhaft gespeichert</b>.</li>
+      <li>Der Fortschritt bleibt nur erhalten, bis der Browser-Tab geschlossen wird. Für die nächste Gruppe: Tab schließen oder in der Basis auf „🔄 Neuer Spieler“ klicken.</li>
+      <li><b>Moodle:</b> Als Material „Datei“ hochladen und unter „Darstellung“ die Option „Öffnen“ oder „Im Pop-up“ wählen. So funktionieren Tastatur-Mission und Drucken zuverlässig.</li>
+      <li>Gemacht für Laptops mit deutscher Tastatur (QWERTZ). Auf iPads ohne Tastatur funktionieren alle Missionen außer dem Tastatur-Ninja.</li>
+      <li>Druck: Das Diplom passt auf eine A4-Seite im Querformat. Im Druckdialog ggf. „Hintergrundgrafiken“ aktivieren.</li>
+    </ul>
+    <div class="btnrow"><button class="btn" style="--mc:#3b1fa8" onclick="closeTeacher()">Schließen</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ---------- Grundgerüst ---------- */
+const $ = id => document.getElementById(id);
+const S = {name:'', done:{}, tipp:null, art:null};
+const T = {active:false, mode:'', list:[], i:0, word:'', pos:0, errors:0, score:0, time:60, best:0};
+const R = {lv:0, prog:[], pos:[0,0], trail:[], busy:false};
+const Z = {i:0, score:0};
+const K = {i:0, labels:[], found:{}, q:0, qs:0};
+const P = {g:[], mode:'', paint:1, down:false};
+let TIMERS = [], INTERVALS = [];
+
+function later(fn, ms){ TIMERS.push(setTimeout(fn, ms)); }
+function stopAll(){
+  TIMERS.forEach(clearTimeout); TIMERS = [];
+  INTERVALS.forEach(clearInterval); INTERVALS = [];
+  T.active = false; R.busy = false; P.down = false;
+}
+function save(){ try{ sessionStorage.setItem('dfm-tmg', JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const d = JSON.parse(sessionStorage.getItem('dfm-tmg') || 'null'); if(d && d.name){ Object.assign(S, d); } }catch(e){} }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function blurActive(){ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+function rnd(a){ return a[Math.floor(Math.random()*a.length)]; }
+
+const MISSIONS = [
+  {id:'tipp', icon:'⌨️', title:'Tastatur-Ninja',     sub:'Tippe blind wie ein Profi!',   color:'var(--c-tipp)', min:8},
+  {id:'robo', icon:'🤖', title:'Robo-Programmierer', sub:'Steuere Byte mit Code!',       color:'var(--c-robo)', min:8},
+  {id:'safe', icon:'🛡️', title:'Internet-Detektiv',  sub:'Sicher oder Vorsicht?',        color:'var(--c-safe)', min:7},
+  {id:'ki',   icon:'🧠', title:'KI-Check',           sub:'Wie lernt eine KI?',           color:'var(--c-ki)',   min:8}
+];
+const WIN = {
+  tipp: ['⌨️','Tastatur-Ninja','Deine Finger kennen jetzt die Grundstellung. Ninja-Stufe erreicht!'],
+  robo: ['🤖','Robo-Programmierer','Du hast deine ersten Algorithmen programmiert!'],
+  safe: ['🛡️','Internet-Detektiv','Du weißt, wie du dich und deine Daten im Internet schützt!'],
+  ki:   ['🧠','KI-Checker','Du weißt jetzt, wie eine KI lernt und wo sie Fehler macht!'],
+  pixel:['⭐','Pixel-Profi','Bonus geschafft! Dein Pixelbild kommt auf dein Diplom.']
+};
+function count(){ return MISSIONS.filter(m => S.done[m.id]).length; }
+
+function byteSVG(size, cls){
+  return `<svg class="${cls||''}" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true">
+  <line x1="60" y1="10" x2="60" y2="26" stroke="#1b1d3a" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="60" cy="9" r="7" fill="#ffcc00" stroke="#1b1d3a" stroke-width="3"/>
+  <rect x="8" y="46" width="12" height="24" rx="5" fill="#ff8a00" stroke="#1b1d3a" stroke-width="3"/>
+  <rect x="100" y="46" width="12" height="24" rx="5" fill="#ff8a00" stroke="#1b1d3a" stroke-width="3"/>
+  <rect x="18" y="26" width="84" height="64" rx="18" fill="#7fe0ff" stroke="#1b1d3a" stroke-width="4"/>
+  <rect x="28" y="37" width="64" height="40" rx="12" fill="#1b1d3a"/>
+  <circle cx="46" cy="54" r="7" fill="#6bffb8"/><circle cx="74" cy="54" r="7" fill="#6bffb8"/>
+  <circle cx="48" cy="52" r="2.5" fill="#fff"/><circle cx="76" cy="52" r="2.5" fill="#fff"/>
+  <path d="M48 66 Q60 74 72 66" stroke="#6bffb8" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <rect x="36" y="93" width="48" height="23" rx="8" fill="#a63dff" stroke="#1b1d3a" stroke-width="4"/>
+  <circle cx="60" cy="104.5" r="5" fill="#ffcc00"/>
+  </svg>`;
+}
+
+function go(id){
+  stopAll();
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.id !== 's-' + id));
+  $('topbar').classList.toggle('hidden', id === 'start');
+  window.scrollTo(0, 0);
+  if(INIT[id]) INIT[id]();
+  updTop();
+}
+function updTop(){
+  $('tb-name').textContent = '👤 ' + S.name;
+  let h = MISSIONS.map(m => `<span class="tb-b ${S.done[m.id]?'on':''}" title="${m.title}">${m.icon}</span>`).join('');
+  if(S.done.pixel) h += '<span class="tb-b on" title="Bonus">⭐</span>';
+  $('tb-badges').innerHTML = h;
+}
+function steps(id, cur, total){
+  $('st-' + id).innerHTML = Array.from({length: total}, (_, i) => `<span class="${i < cur ? 'd' : i === cur ? 'c' : ''}"></span>`).join('');
+}
+function start(){
+  const n = $('nm').value.trim();
+  if(!n){ $('nm-err').textContent = 'Bitte schreib zuerst deinen Vornamen hinein. 🙂'; $('nm').focus(); return; }
+  S.name = n; S.done = {}; S.tipp = null; S.art = null; save();
+  go('hub');
+}
+function complete(id){
+  S.done[id] = true; save(); confetti();
+  const w = WIN[id];
+  $('win-icon').textContent = w[0];
+  $('win-title').textContent = 'Abzeichen: ' + w[1];
+  let t = w[2];
+  if(id !== 'pixel'){
+    const n = count();
+    t += n === 4 ? ' Du hast alle 4 Missionen geschafft – dein Diplom wartet! 🏆' : ` Noch ${4-n} ${4-n===1?'Mission':'Missionen'} bis zum Diplom.`;
+  }
+  $('win-text').textContent = t;
+  $('win').classList.remove('hidden');
+  updTop();
+}
+function closeWin(){ $('win').classList.add('hidden'); go('hub'); }
+function openTeacher(){ $('teacher').classList.remove('hidden'); }
+function closeTeacher(){ $('teacher').classList.add('hidden'); }
+let resetArm = false;
+function resetAll(){
+  const b = $('resetbtn');
+  if(!resetArm){
+    resetArm = true; b.textContent = '⚠️ Wirklich alles löschen? Nochmal klicken!';
+    setTimeout(() => { resetArm = false; b.textContent = '🔄 Neuer Spieler'; }, 3500);
+    return;
+  }
+  try{ sessionStorage.removeItem('dfm-tmg'); }catch(e){}
+  S.name = ''; S.done = {}; S.tipp = null; S.art = null; resetArm = false;
+  b.textContent = '🔄 Neuer Spieler'; $('nm').value = ''; $('nm-err').textContent = '';
+  go('start');
+}
+function confetti(){
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div'); box.className = 'confetti';
+  const cols = ['#ff8a00','#12b36a','#2f7bff','#a63dff','#ffcc00','#ff4d6d'];
+  for(let i = 0; i < 90; i++){
+    const p = document.createElement('i');
+    p.style.left = (Math.random()*100) + 'vw';
+    p.style.background = cols[i % cols.length];
+    p.style.animationDelay = (Math.random()*0.6) + 's';
+    p.style.animationDuration = (1.8 + Math.random()*1.4) + 's';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 3800);
+}
+
+/* ---------- BASIS ---------- */
+function renderHub(){
+  $('hub-byte').innerHTML = byteSVG(104, 'float');
+  const n = count(), first = esc(S.name.split(' ')[0]);
+  $('hub-say').innerHTML =
+    n === 0 ? `Hey <b>${first}</b>, willkommen in der Missions-Basis! 🚀 Wähle eine Mission. Die Reihenfolge ist egal.` :
+    n < 4   ? `Stark, <b>${first}</b>! ${n} von 4 Missionen geschafft. Noch ${4-n} bis zu deinem Diplom! 💪` :
+              `WOW, <b>${first}</b>! Alle 4 Missionen geschafft! 🏆 Hol dir dein Diplom!${S.done.pixel ? '' : ' Noch Zeit übrig? Dann knack die Bonus-Mission ⭐'}`;
+  let h = MISSIONS.map((m, i) => `
+    <button class="mcard ${S.done[m.id]?'done':''}" style="--mc:${m.color}" onclick="go('${m.id}')">
+      <div class="mc-icon">${m.icon}</div>
+      <div class="mc-text"><div class="mc-num">Mission ${i+1} · ca. ${m.min} Min.</div><div class="mc-title">${m.title}</div><div class="mc-sub">${m.sub}</div></div>
+      <div class="mc-status">${S.done[m.id] ? '✅ Geschafft' : 'Los ➜'}</div>
+    </button>`).join('');
+  h += `
+    <button class="mcard ${S.done.pixel?'done':''}" style="--mc:var(--c-pixel)" onclick="go('pixel')">
+      <div class="mc-icon">⭐</div>
+      <div class="mc-text"><div class="mc-num">Bonus für Schnelle</div><div class="mc-title">Pixel-Code</div><div class="mc-sub">Knack den Geheim-Code aus 0 und 1!</div></div>
+      <div class="mc-status">${S.done.pixel ? '✅ Geschafft' : 'Los ➜'}</div>
+    </button>`;
+  const ready = n >= 4;
+  h += `
+    <button class="mcard certcard ${ready?'':'locked'}" style="--mc:#ffb703" ${ready ? `onclick="go('cert')"` : 'aria-disabled="true"'}>
+      <div class="mc-icon">${ready ? '🏆' : '🔒'}</div>
+      <div class="mc-text"><div class="mc-num">Belohnung</div><div class="mc-title">Dein Diplom</div><div class="mc-sub">${ready ? 'Freigeschaltet! Klick hier!' : `Noch ${4-n} ${4-n===1?'Mission':'Missionen'}, dann ist es freigeschaltet.`}</div></div>
+    </button>`;
+  $('cards').innerHTML = h;
+}
+
+/* ---------- MISSION 1: TASTATUR ---------- */
+const KB_ROWS = [
+  ['1','2','3','4','5','6','7','8','9','0','ß'],
+  ['q','w','e','r','t','z','u','i','o','p','ü'],
+  ['a','s','d','f','g','h','j','k','l','ö','ä'],
+  ['y','x','c','v','b','n','m',',','.','-']
+];
+const FINGER = {};
+[['lp','1qay'],['lr','2wsx'],['lm','3edc'],['li','45rtfgvb'],['ri','67zuhjnm'],['rm','8ik,'],['rr','9ol.'],['rp','0ßpüöä-']]
+  .forEach(([f, keys]) => { for(const k of keys) FINGER[k] = f; });
+const FNAME = {lp:'linken kleinen Finger', lr:'linken Ringfinger', lm:'linken Mittelfinger', li:'linken Zeigefinger',
+               ri:'rechten Zeigefinger', rm:'rechten Mittelfinger', rr:'rechten Ringfinger', rp:'rechten kleinen Finger'};
+const DRILL = ['fj','dk','sl','asdf','jkl','das','als','fall'];
+const SPRINT = ['maus','code','robo','pixel','daten','klick','app','chip','laptop','schule','forscher','computer','internet',
+  'rakete','drache','neckar','marbach','tablet','spiel','sonne','mond','stern','ninja','mission','blitz','turbo','byte',
+  'held','bär','käse','pizza','tor','ball','hase','lama','eule','wolke','monster','fuchs'];
+
+function kbHTML(){
+  const up = k => k === 'ß' ? 'ß' : k.toUpperCase();
+  return '<div class="kb">' + KB_ROWS.map((r, i) => '<div class="kb-row r' + i + '">' +
+    r.map(k => `<div class="key f-${FINGER[k]}${k==='f'||k==='j'?' bump':''}" data-k="${k}">${up(k)}</div>`).join('') + '</div>').join('') +
+    '<div class="kb-row"><div class="key space" data-k=" ">Leertaste (Daumen)</div></div></div>' +
+    '<div class="legend"><span class="f-lp">kleiner Finger</span><span class="f-lr">Ringfinger</span><span class="f-lm">Mittelfinger</span><span class="f-li">Zeigefinger</span></div>';
+}
+function keyEl(k){ return [...document.querySelectorAll('#b-tipp .key')].find(x => x.dataset.k === k); }
+
+function tippInit(){
+  T.best = S.tipp ? S.tipp.best : 0;
+  steps('tipp', 0, 3);
+  $('b-tipp').innerHTML = `<div class="panel center">
+    <h3>Schritt 1: Die Ninja-Grundstellung 🥷</h3>
+    <p>Profis schauen beim Tippen <b>nicht</b> auf die Tasten. Ihr Geheimnis: Jeder Finger hat seine eigenen Tasten!</p>
+    <ul class="tips">
+      <li>👈 <b>Linke Hand:</b> Finger auf <b>A S D F</b></li>
+      <li>👉 <b>Rechte Hand:</b> Finger auf <b>J K L Ö</b></li>
+      <li>🔍 Fühl mal: Auf <b>F</b> und <b>J</b> sind kleine Huckel. Damit findest du die Grundstellung blind!</li>
+      <li>👍 Die <b>Daumen</b> liegen auf der Leertaste.</li>
+    </ul>
+    ${kbHTML()}
+    <div class="btnrow"><button class="btn big" onclick="tippDrill()">Hände liegen bereit – los geht's!</button></div>
+  </div>`;
+}
+function tippDrill(){
+  steps('tipp', 1, 3);
+  $('b-tipp').innerHTML = `<div class="panel center">
+    <h3>Schritt 2: Ninja-Training 🥋</h3>
+    <p class="muted">Tippe die Buchstaben. Die leuchtende Taste zeigt dir, wo es weitergeht und welcher Finger dran ist.</p>
+    <div class="pill" id="t-count"></div>
+    <div class="word" id="t-word"></div>
+    <div class="hint" id="t-hint"></div>
+    ${kbHTML()}
+  </div>`;
+  Object.assign(T, {active:true, mode:'drill', list:DRILL, i:0, errors:0, word:''});
+  blurActive(); tippNext();
+}
+function tippNext(){
+  if(T.mode === 'drill'){
+    T.word = T.list[T.i];
+    $('t-count').textContent = `Übung ${T.i+1} von ${T.list.length}`;
+  } else {
+    let w; do { w = rnd(SPRINT); } while(w === T.word);
+    T.word = w;
+  }
+  T.pos = 0; tippRender();
+}
+function tippRender(){
+  $('t-word').innerHTML = [...T.word].map((c, i) => `<span class="${i < T.pos ? 'ok' : i === T.pos ? 'cur' : ''}">${c}</span>`).join('');
+  document.querySelectorAll('#b-tipp .key.next').forEach(k => k.classList.remove('next'));
+  const c = T.word[T.pos];
+  if(c === undefined){ $('t-hint').innerHTML = '&nbsp;'; return; }
+  const el = keyEl(c); if(el) el.classList.add('next');
+  const f = FINGER[c];
+  $('t-hint').innerHTML = f ? `Taste <b>${c === 'ß' ? 'ß' : c.toUpperCase()}</b> → nimm den <b class="fh f-${f}">${FNAME[f]}</b>` : '&nbsp;';
+}
+document.addEventListener('keydown', e => {
+  if(!T.active) return;
+  if(e.ctrlKey || e.altKey || e.metaKey) return;
+  if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); return; }
+  if(!e.key || e.key.length !== 1) return;
+  e.preventDefault();
+  const k = e.key.toLowerCase();
+  if(k === T.word[T.pos]){
+    T.pos++;
+    if(T.pos >= T.word.length){
+      if(T.mode === 'drill'){
+        T.i++; tippRender(); T.active = false;
+        const w = $('t-word'); w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop');
+        later(() => { if(T.i >= T.list.length) tippSprintIntro(); else { T.active = true; tippNext(); } }, 380);
+      } else {
+        T.score++; $('t-score').textContent = T.score; tippNext();
+      }
+    } else tippRender();
+  } else {
+    T.errors++;
+    const w = $('t-word'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake');
+    const el = keyEl(k); if(el){ el.classList.add('wrong'); setTimeout(() => el.classList.remove('wrong'), 250); }
+  }
+});
+function tippSprintIntro(){
+  T.active = false; steps('tipp', 2, 3);
+  $('b-tipp').innerHTML = `<div class="panel center narrow">
+    <div class="big-emoji">⏱️</div>
+    <h3>Schritt 3: Der Ninja-Sprint</h3>
+    <p>Super trainiert! Jetzt wird's ernst: Wie viele Wörter schaffst du in <b>60 Sekunden</b>?</p>
+    <p class="muted">Tippfehler sind nicht schlimm. Drück einfach die richtige Taste.</p>
+    <div class="btnrow"><button class="btn big" onclick="tippSprint()">Sprint starten! 🥷</button></div>
+  </div>`;
+}
+function tippSprint(){
+  steps('tipp', 2, 3);
+  $('b-tipp').innerHTML = `<div class="panel center">
+    <div class="sprint-bar"><div class="pill">⏱️ <b id="t-time">60</b> Sek.</div><div class="pill">⭐ <b id="t-score">0</b> Wörter</div></div>
+    <div class="timebar"><div id="t-bar"></div></div>
+    <div class="word" id="t-word"></div>
+    <div class="hint" id="t-hint"></div>
+    ${kbHTML()}
+  </div>`;
+  Object.assign(T, {active:true, mode:'sprint', score:0, time:60, word:''});
+  blurActive(); tippNext();
+  INTERVALS.push(setInterval(() => {
+    T.time--;
+    $('t-time').textContent = T.time;
+    $('t-bar').style.width = (T.time / 60 * 100) + '%';
+    if(T.time <= 0) tippEnd();
+  }, 1000));
+}
+function rankOf(s){
+  if(s >= 12) return {name:'Tastatur-Ninja', icon:'🥷'};
+  if(s >= 7)  return {name:'Tipp-Profi', icon:'⚡'};
+  if(s >= 3)  return {name:'Tipp-Talent', icon:'🌟'};
+  return {name:'Tipp-Lehrling', icon:'🌱'};
+}
+function tippEnd(){
+  INTERVALS.forEach(clearInterval); INTERVALS = []; T.active = false;
+  T.best = Math.max(T.best, T.score);
+  const r = rankOf(T.best);
+  $('b-tipp').innerHTML = `<div class="panel center narrow">
+    <div class="big-emoji">${r.icon}</div>
+    <h3>Zeit um!</h3>
+    <p class="result">Du hast <b>${T.score}</b> ${T.score === 1 ? 'Wort' : 'Wörter'} geschafft!${T.best > T.score ? ` <span class="muted">(Dein Rekord: ${T.best})</span>` : ''}</p>
+    <p>Dein Rang: <span class="rank">${r.name}</span></p>
+    <p class="muted">💡 Wusstest du? Wer das Zehnfingersystem übt, schreibt später viel schneller, ohne hinzuschauen. Das lernst du bei uns an der TMG!</p>
+    <div class="btnrow"><button class="btn ghost" onclick="tippSprint()">Nochmal 🔁</button><button class="btn" onclick="tippFinish()">Mission abschließen ✅</button></div>
+  </div>`;
+}
+function tippFinish(){ S.tipp = {best:T.best, rank:rankOf(T.best).name}; complete('tipp'); }
+
+/* ---------- MISSION 2: ROBOTER ---------- */
+const LEVELS = [
+  {start:[0,4], goal:[4,4], walls:[], tip:'Tipp: Der Stern liegt genau rechts von Byte. Wie viele Schritte sind es?'},
+  {start:[0,4], goal:[4,0], walls:[[2,4],[2,3],[2,2]], tip:'Tipp: Fahr erst nach oben und dann um die Mauer herum.'},
+  {start:[0,0], goal:[4,4], walls:[[1,0],[1,1],[1,2],[3,4],[3,3],[3,2]], tip:'Profi-Level! Plane den Weg erst mit dem Finger auf dem Spielfeld.'}
+];
+const DIRS = {u:[0,-1,'↑','hoch'], d:[0,1,'↓','runter'], l:[-1,0,'←','links'], r:[1,0,'→','rechts']};
+
+function roboInit(){ R.lv = 0; roboLevel(); }
+function roboLevel(){
+  const L = LEVELS[R.lv];
+  R.prog = []; R.pos = [...L.start]; R.trail = []; R.busy = false;
+  steps('robo', R.lv, 3);
+  const cmd = (c, col, row) => `<button class="cmd" style="grid-column:${col};grid-row:${row}" onclick="roboAdd('${c}')"><b>${DIRS[c][2]}</b>${DIRS[c][3]}</button>`;
+  $('b-robo').innerHTML = `<div class="two">
+    <div class="panel">
+      <h3>Level ${R.lv+1} von 3</h3>
+      <div class="grid" id="r-grid"></div>
+      <p class="muted small" style="max-width:340px">${L.tip}</p>
+    </div>
+    <div class="panel">
+      <h3>Dein Programm</h3>
+      <p style="margin-top:0">Bring Byte 🤖 zum Stern ⭐! Klicke die Befehle in der richtigen Reihenfolge an und drücke dann <b>Start</b>. Byte darf nicht gegen Mauern 🧱 fahren.</p>
+      <div class="cmdpad">${cmd('u',2,1)}${cmd('l',1,2)}${cmd('d',2,2)}${cmd('r',3,2)}</div>
+      <div class="prog" id="r-prog"></div>
+      <div class="btnrow">
+        <button class="btn ghost" id="r-undo" onclick="roboUndo()">↩️ Letzten löschen</button>
+        <button class="btn ghost" id="r-clear" onclick="roboClear()">🗑️ Alles löschen</button>
+        <button class="btn big" id="r-run" onclick="roboRun()">▶️ Start</button>
+      </div>
+      <div class="msg" id="r-msg"></div>
+    </div>
+  </div>`;
+  roboDraw(); roboProg();
+}
+function roboDraw(){
+  const L = LEVELS[R.lv]; let h = '';
+  for(let y = 0; y < 5; y++) for(let x = 0; x < 5; x++){
+    const wall = L.walls.some(w => w[0] === x && w[1] === y);
+    const goal = L.goal[0] === x && L.goal[1] === y;
+    const bot = R.pos[0] === x && R.pos[1] === y;
+    const trail = R.trail.some(t => t[0] === x && t[1] === y);
+    h += `<div class="cell${wall?' wall':''}${goal?' goal':''}${trail?' trail':''}">${bot ? '🤖' : wall ? '🧱' : goal ? '⭐' : ''}</div>`;
+  }
+  $('r-grid').innerHTML = h;
+}
+function roboProg(){
+  $('r-prog').innerHTML = R.prog.length
+    ? R.prog.map((c, i) => `<div class="chip" id="chip${i}"><small>${i+1}</small>${DIRS[c][2]}</div>`).join('')
+    : '<span class="muted">Noch leer. Klicke oben auf die Pfeile!</span>';
+}
+function rmsg(t, cls){ const m = $('r-msg'); m.className = 'msg ' + (cls || ''); m.innerHTML = t; }
+function roboReset(){ R.pos = [...LEVELS[R.lv].start]; R.trail = []; roboDraw(); rmsg(''); }
+function roboAdd(c){
+  if(R.busy) return;
+  if(R.prog.length >= 20){ rmsg('Maximal 20 Befehle! Lösche zuerst einen.', 'warn'); return; }
+  R.prog.push(c); roboReset(); roboProg();
+}
+function roboUndo(){ if(R.busy) return; R.prog.pop(); roboReset(); roboProg(); }
+function roboClear(){ if(R.busy) return; R.prog = []; roboReset(); roboProg(); }
+function setBusy(b){ document.querySelectorAll('#b-robo .cmd, #r-undo, #r-clear, #r-run').forEach(x => x.disabled = b); }
+function roboRun(){
+  if(R.busy) return;
+  if(!R.prog.length){ rmsg('Dein Programm ist noch leer. Klicke auf die Pfeile! 👆', 'warn'); return; }
+  const L = LEVELS[R.lv];
+  roboProg();
+  R.busy = true; R.pos = [...L.start]; R.trail = [[...L.start]]; roboDraw(); setBusy(true);
+  rmsg('🤖 Byte führt dein Programm aus …');
+  let i = 0;
+  const step = () => {
+    document.querySelectorAll('#r-prog .chip.run').forEach(c => c.classList.remove('run'));
+    if(i >= R.prog.length){
+      R.busy = false; setBusy(false);
+      rmsg('🤔 Das Programm ist zu Ende, aber Byte ist noch nicht beim Stern. Ergänze oder ändere dein Programm!', 'warn');
+      return;
+    }
+    const chip = $('chip' + i); chip.classList.add('run');
+    const d = DIRS[R.prog[i]], nx = R.pos[0] + d[0], ny = R.pos[1] + d[1];
+    const out = nx < 0 || ny < 0 || nx > 4 || ny > 4;
+    if(out || L.walls.some(w => w[0] === nx && w[1] === ny)){
+      chip.classList.add('err'); R.busy = false; setBusy(false);
+      rmsg(`💥 Bumm! Bei Befehl Nr. ${i+1} (${d[2]}) fährt Byte ${out ? 'aus dem Spielfeld' : 'gegen eine Mauer'}. Finde den Fehler und ändere dein Programm. Profis nennen das <b>Debugging</b>! 🐞`, 'bad');
+      return;
+    }
+    R.pos = [nx, ny]; R.trail.push([nx, ny]); roboDraw(); i++;
+    if(nx === L.goal[0] && ny === L.goal[1]){ R.busy = false; setBusy(false); roboWin(); return; }
+    later(step, 450);
+  };
+  later(step, 350);
+}
+function roboWin(){
+  if(R.lv < 2){
+    rmsg(`🎉 Yeah! Level ${R.lv+1} geschafft, mit ${R.prog.length} Befehlen!<div class="btnrow"><button class="btn" onclick="roboNext()">Weiter zu Level ${R.lv+2} ➡️</button></div>`, 'good');
+  } else {
+    steps('robo', 3, 3);
+    rmsg(`🏆 Alle 3 Level geschafft!<div class="lesson">💡 <b>Merke:</b> Eine genaue Schritt-für-Schritt-Anleitung nennt man <b>Algorithmus</b>. Ein <b>Programm</b> ist ein Algorithmus, den ein Computer versteht. Genau so etwas hast du gerade geschrieben!</div><div class="btnrow"><button class="btn" onclick="complete('robo')">Mission abschließen ✅</button></div>`, 'good');
+  }
+}
+function roboNext(){ R.lv++; roboLevel(); }
+
+/* ---------- MISSION 3: INTERNET-DETEKTIV ---------- */
+const SAFE = [
+  {t:'Ein Fremder schreibt dir im Spiele-Chat: „Hey, schick mir mal ein Foto von dir!“', ok:false,
+   e:'Schick niemals Fotos an Fremde! Im Internet weißt du nie sicher, wer wirklich schreibt. Erzähl es deinen Eltern.'},
+  {t:'Du bekommst eine Nachricht: „Du hast ein Handy gewonnen! Klick schnell hier!“', ok:false,
+   e:'Das ist ein Trick! Solche Gewinn-Nachrichten sind fast immer Fake. Nicht klicken, sondern löschen!'},
+  {t:'Du siehst im Internet ein gruseliges Video und erzählst es deinen Eltern.', ok:true,
+   e:'Wenn dir etwas Angst macht, ist es immer richtig, dir Hilfe bei Erwachsenen zu holen.'},
+  {t:'Dein bester Freund will dein Passwort wissen. Du verrätst es ihm.', ok:false,
+   e:'Passwörter sind wie Zahnbürsten: Man teilt sie nicht, auch nicht mit den besten Freunden!'},
+  {t:'Bevor du ein Foto von deiner Freundin in den Klassenchat stellst, fragst du sie.', ok:true,
+   e:'Jeder darf selbst entscheiden, wo Fotos von ihm landen. Das nennt man <b>Recht am eigenen Bild</b>.'},
+  {t:'Eine Spiele-App will deine Adresse und deine Telefonnummer wissen.', ok:false,
+   e:'Das sind private Daten! Die gehen ein Spiel nichts an. Frag immer zuerst deine Eltern.'}
+];
+function safeInit(){ Z.i = 0; Z.score = 0; safeCard(); }
+function safeCard(){
+  steps('safe', 0, 2);
+  const c = SAFE[Z.i];
+  $('b-safe').innerHTML = `<div class="panel center narrow">
+    <h3>Schritt 1: Knifflige Fälle 🕵️</h3>
+    <div class="pill">Fall ${Z.i+1} von ${SAFE.length}</div>
+    <div class="case">${c.t}</div>
+    <p class="muted">Ist das in Ordnung oder ist Vorsicht angesagt?</p>
+    <div class="btnrow" id="s-btns"><button class="btn okbtn" onclick="safeAns(true)">👍 Alles gut</button><button class="btn badbtn" onclick="safeAns(false)">⚠️ Vorsicht!</button></div>
+    <div id="s-fb"></div>
+  </div>`;
+}
+function safeAns(v){
+  const c = SAFE[Z.i], ok = v === c.ok; if(ok) Z.score++;
+  $('s-btns').innerHTML = '';
+  $('s-fb').innerHTML = `<div class="fb ${ok?'good':'bad'}"><b>${ok ? '✅ Richtig!' : '❌ Nicht ganz.'}</b> ${c.ok ? 'Das ist genau richtig so.' : 'Hier ist Vorsicht angesagt!'} ${c.e}</div>
+    <button class="btn" onclick="safeNext()">${Z.i < SAFE.length-1 ? 'Nächster Fall ➡️' : 'Weiter ➡️'}</button>`;
+}
+function safeNext(){ Z.i++; if(Z.i < SAFE.length) safeCard(); else safePw(); }
+function safePw(){
+  steps('safe', 1, 2);
+  $('b-safe').innerHTML = `<div class="panel narrow">
+    <div class="pill">🕵️ Du hast ${Z.score} von ${SAFE.length} Fällen richtig gelöst!</div>
+    <h3 style="margin-top:10px">Schritt 2: Die Passwort-Werkstatt 🔐</h3>
+    <p>Ein starkes Passwort ist wie ein Tresor für deine Daten. Mit dem <b>Satz-Trick</b> baust du eins, das du dir trotzdem gut merken kannst: Denk dir einen Satz aus und nimm von jedem Wort den ersten Buchstaben!</p>
+    <div class="example">„<b>M</b>ein <b>H</b>und <b>B</b>ello <b>f</b>risst <b>j</b>eden <b>T</b>ag <b>3</b> <b>W</b>ürste<b>!</b>“ ➜ <code>MHBfjT3W!</code></div>
+    <div class="warnbox">⚠️ Erfinde ein <b>Fantasie-Passwort</b> mit deinem eigenen Satz. Gib hier <b>niemals</b> ein echtes Passwort ein!</div>
+    <input id="pw" class="pw" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Dein Fantasie-Passwort …" oninput="pwCheck()">
+    <div class="meter"><div id="pw-bar"></div></div>
+    <div id="pw-label" class="pw-label"></div>
+    <ul class="checks" id="pw-checks"></ul>
+    <div id="pw-done"></div>
+  </div>`;
+  pwCheck();
+}
+function pwCheck(){
+  const p = $('pw').value;
+  const checks = [
+    [p.length >= 8, 'Mindestens 8 Zeichen'],
+    [/[A-ZÄÖÜ]/.test(p), 'Großbuchstaben (A–Z)'],
+    [/[a-zäöüß]/.test(p), 'Kleinbuchstaben (a–z)'],
+    [/[0-9]/.test(p), 'Eine Zahl (0–9)'],
+    [/[^A-Za-zÄÖÜäöüß0-9\s]/.test(p), 'Ein Sonderzeichen (! ? # + …)']
+  ];
+  const n = checks.filter(c => c[0]).length;
+  const weak = /^(1234|passwort|password|qwertz|hallo)/i.test(p);
+  $('pw-checks').innerHTML = checks.map(c => `<li class="${c[0] ? 'yes' : ''}">${c[0] ? '✅' : '⬜'} ${c[1]}</li>`).join('');
+  const lvl = p.length === 0 ? 0 : weak ? 1 : n;
+  const bar = $('pw-bar');
+  bar.style.width = (lvl / 5 * 100) + '%';
+  bar.style.background = lvl <= 2 ? 'var(--bad)' : lvl <= 4 ? '#ffb020' : 'var(--ok)';
+  $('pw-label').textContent =
+    p.length === 0 ? 'Tippe dein Fantasie-Passwort ein …' :
+    weak ? '😱 Das errät jeder in Sekunden!' :
+    n <= 2 ? '😟 Schwach: Das knackt ein Hacker ganz schnell.' :
+    n <= 4 ? '🙂 Schon besser! Was fehlt noch?' : '💪 Tresor-stark! Ein Super-Passwort!';
+  const done = n === 5 && !weak;
+  const box = $('pw-done');
+  if(done && !box.dataset.ok){
+    box.dataset.ok = '1';
+    box.innerHTML = `<div class="fb good">🎉 Perfekt! Merke dir: Ein starkes Passwort ist <b>lang</b>, <b>gemischt</b> und <b>geheim</b>.</div><div class="btnrow"><button class="btn" onclick="complete('safe')">Mission abschließen ✅</button></div>`;
+  } else if(!done && box.dataset.ok){
+    delete box.dataset.ok; box.innerHTML = '';
+  }
+}
+
+/* ---------- MISSION 4: KI ---------- */
+const KI_TRAIN = [
+  {e:'🍎', n:'Apfel', c:'obst'}, {e:'🥕', n:'Karotte', c:'gem'}, {e:'🍌', n:'Banane', c:'obst'},
+  {e:'🥦', n:'Brokkoli', c:'gem'}, {e:'🍓', n:'Erdbeere', c:'obst'}, {e:'🥒', n:'Gurke', c:'gem'}
+];
+const KI_TEST = [
+  {e:'🍐', n:'Birne',     c:'obst', like:0, why:'sieht ähnlich aus wie der Apfel'},
+  {e:'🥔', n:'Kartoffel', c:'gem',  like:1, why:'wächst in der Erde wie die Karotte'},
+  {e:'🍒', n:'Kirschen',  c:'obst', like:4, why:'sind klein und rot wie die Erdbeere', pl:true},
+  {e:'🥬', n:'Salat',     c:'gem',  like:3, why:'ist grün und blättrig wie der Brokkoli'}
+];
+const KI_Q = [
+  ['Eine KI kann Fehler machen.', true, 'Eine KI kann sich irren, genau wie bei deinem Obst-Test. Darum: Immer selbst mitdenken!'],
+  ['Eine KI hat Gefühle wie ein Mensch.', false, 'Eine KI kann freundlich klingen, aber sie fühlt nichts. Sie ist ein Computerprogramm.'],
+  ['Jedes Foto im Internet ist echt.', false, 'Mit KI kann man Fotos erfinden, zum Beispiel einen Hund auf dem Mond. 🐶🌙'],
+  ['Einer KI sollte man keine privaten Daten wie seine Adresse verraten.', true, 'Private Daten bleiben privat, auch bei einer KI.']
+];
+const catName = c => c === 'obst' ? 'Obst' : 'Gemüse';
+
+function kiInit(){ K.i = 0; K.labels = []; kiTrain(); }
+function kiTrain(){
+  steps('ki', 0, 4);
+  const it = KI_TRAIN[K.i];
+  const mem = cat => K.labels.map((l, j) => l === cat ? `<span title="${KI_TRAIN[j].n}">${KI_TRAIN[j].e}</span>` : '').join('');
+  const doneTraining = K.i >= KI_TRAIN.length;
+  $('b-ki').innerHTML = `<div class="panel narrow center">
+    <h3>Schritt 1: Trainiere die KI 🏋️</h3>
+    <p>Byte hat eine <b>KI</b> eingebaut, aber die weiß noch gar nichts! Eine KI lernt aus <b>Beispielen</b>. Zeig ihr, was Obst und was Gemüse ist.</p>
+    ${doneTraining
+      ? `<div class="fb good">✅ Training fertig! Die KI hat sich alle Beispiele gemerkt.</div><div class="btnrow"><button class="btn big" onclick="kiTest()">KI testen 🧪</button></div>`
+      : `<div class="pill">Beispiel ${K.i+1} von ${KI_TRAIN.length}</div><br>
+         <div class="food"><div class="food-e">${it.e}</div><div class="food-n">${it.n}</div></div>
+         <div class="btnrow"><button class="btn obst" onclick="kiLabel('obst')">Obst</button><button class="btn gem" onclick="kiLabel('gem')">Gemüse</button></div>`}
+    <div class="memory">
+      <div class="membox"><div class="memh">🧠 KI-Gedächtnis: Obst</div><div class="memc">${mem('obst')}</div></div>
+      <div class="membox"><div class="memh">🧠 KI-Gedächtnis: Gemüse</div><div class="memc">${mem('gem')}</div></div>
+    </div>
+  </div>`;
+}
+function kiLabel(c){ K.labels.push(c); K.i++; kiTrain(); }
+function kiTest(){
+  steps('ki', 1, 4);
+  $('b-ki').innerHTML = `<div class="panel narrow">
+    <h3>Schritt 2: Die KI-Prüfung 🧪</h3>
+    <p>Jetzt bekommt die KI Lebensmittel, die sie <b>noch nie gesehen</b> hat. Mal sehen, was sie von dir gelernt hat …</p>
+    <div id="k-tests"></div><div id="k-sum"></div>
+  </div>`;
+  let right = 0;
+  KI_TEST.forEach((t, idx) => {
+    later(() => {
+      const row = document.createElement('div');
+      row.className = 'ktest'; row.id = 'kt' + idx;
+      row.innerHTML = `<div class="kt-e">${t.e}</div><div class="kt-t"><b>${t.n}</b><br><span class="muted">🤖 Die KI denkt nach<span class="dots"> …</span></span></div>`;
+      $('k-tests').appendChild(row);
+    }, idx * 2300);
+    later(() => {
+      const like = KI_TRAIN[t.like], guess = K.labels[t.like], ok = guess === t.c;
+      if(ok) right++;
+      const row = $('kt' + idx);
+      row.classList.add(ok ? 'good' : 'bad');
+      row.querySelector('.kt-t').innerHTML = `<b>${t.n}</b> ${t.why} ${like.e}. Du hast der KI gezeigt: ${like.n} = ${catName(guess)}.<br>🤖 Antwort der KI: <b>${t.n} ${t.pl ? 'sind' : 'ist'} ${catName(guess)}!</b> <span class="verdict">${ok ? '✅ richtig' : '❌ falsch'}</span>`;
+      if(idx === KI_TEST.length - 1) later(() => kiSummary(right), 700);
+    }, idx * 2300 + 1400);
+  });
+}
+function kiSummary(r){
+  const all = r === KI_TEST.length;
+  $('k-sum').innerHTML = `<div class="fb ${all ? 'good' : 'bad'}">${all
+      ? `🎉 <b>${r} von 4 richtig!</b> Die KI hat super gelernt, weil du ihr richtige Beispiele gezeigt hast.`
+      : `🤯 <b>Nur ${r} von 4 richtig!</b> Die KI hat sich geirrt, weil sie aus falschen Beispielen gelernt hat.`}</div>
+    <div class="lesson">💡 <b>Merke:</b> Eine KI lernt aus Beispielen. Diese Beispiele heißen <b>Trainingsdaten</b>. Sind die Beispiele falsch, macht auch die KI Fehler. Eine KI ist nur so schlau wie ihre Trainingsdaten!</div>
+    ${all ? '<p class="muted center">🧪 Forscher-Experiment: Trainiere die KI doch mal absichtlich falsch. Was passiert dann?</p>' : ''}
+    <div class="btnrow"><button class="btn ghost" onclick="kiInit()">Nochmal trainieren 🔁</button><button class="btn" onclick="kiSpot()">Weiter ➡️</button></div>`;
+}
+const SPOT_TXT = {
+  text: '✅ Gefunden! Auf dem Schild steht <b>„SHCULFEST“</b> statt „SCHULFEST“. KI-Bilder haben oft verdrehte Buchstaben.',
+  hand: '✅ Gefunden! Zähl mal die Finger: Die Hand hat <b>6 Finger</b>! Bei Händen vertut sich KI besonders oft.',
+  dog:  '✅ Gefunden! Der Hund hat <b>5 Beine</b>! KI-Bilder haben manchmal seltsame Körper.'
+};
+function spotSVG(){
+  const cx = 378, cy = 148, angles = [-168,-136,-108,-80,-52,-22];
+  const pts = angles.map(a => { const r = a * Math.PI / 180; return [cx + Math.cos(r)*8, cy + Math.sin(r)*8, cx + Math.cos(r)*26, cy + Math.sin(r)*26].map(v => v.toFixed(1)); });
+  const fingersDark = pts.map(p => `<line x1="${p[0]}" y1="${p[1]}" x2="${p[2]}" y2="${p[3]}" stroke="#1b1d3a" stroke-width="9" stroke-linecap="round"/>`).join('');
+  const fingersSkin = pts.map(p => `<line x1="${p[0]}" y1="${p[1]}" x2="${p[2]}" y2="${p[3]}" stroke="#f1c27d" stroke-width="5.5" stroke-linecap="round"/>`).join('');
+  const legs = [437,452,467,482,497].map(x => `<rect x="${x}" y="276" width="8" height="28" rx="3" fill="#8a4b17" stroke="#1b1d3a" stroke-width="2"/>`).join('');
+  const flowers = [[60,292,'#ff4d6d'],[150,314,'#ffd43b'],[235,300,'#a63dff'],[570,306,'#ff4d6d'],[400,320,'#ffd43b'],[110,330,'#2f7bff']]
+    .map(f => `<circle cx="${f[0]}" cy="${f[1]}" r="6" fill="${f[2]}" stroke="#1b1d3a" stroke-width="1.5"/>`).join('');
+  return `<svg id="spot-svg" viewBox="0 0 600 340" role="img" aria-label="Von einer KI gemaltes Bild vom Schulfest">
+    <rect width="600" height="340" fill="#bfe9ff"/>
+    <g fill="#fff"><ellipse cx="110" cy="45" rx="42" ry="15"/><ellipse cx="140" cy="36" rx="28" ry="15"/><ellipse cx="420" cy="118" rx="26" ry="10"/></g>
+    <circle cx="566" cy="52" r="26" fill="#ffd43b" stroke="#f0a500" stroke-width="3"/>
+    <rect y="250" width="600" height="90" fill="#86d16b"/>
+    ${flowers}
+    <rect x="30" y="122" width="190" height="128" fill="#f4a261" stroke="#1b1d3a" stroke-width="3"/>
+    <polygon points="18,124 125,72 232,124" fill="#e76f51" stroke="#1b1d3a" stroke-width="3" stroke-linejoin="round"/>
+    <text x="125" y="112" font-size="17" text-anchor="middle" font-weight="bold" fill="#fff" font-family="Trebuchet MS, sans-serif">TMG</text>
+    <rect x="50" y="140" width="44" height="36" fill="#cdeeff" stroke="#1b1d3a" stroke-width="3"/>
+    <rect x="156" y="140" width="44" height="36" fill="#cdeeff" stroke="#1b1d3a" stroke-width="3"/>
+    <rect x="103" y="190" width="44" height="60" fill="#8d5524" stroke="#1b1d3a" stroke-width="3"/>
+    <rect x="262" y="34" width="6" height="216" fill="#6b4f3a"/><rect x="512" y="34" width="6" height="216" fill="#6b4f3a"/>
+    <rect x="268" y="40" width="244" height="50" rx="6" fill="#fff" stroke="#a63dff" stroke-width="4"/>
+    <text x="390" y="75" font-size="28" text-anchor="middle" font-weight="bold" fill="#a63dff" letter-spacing="3" font-family="Trebuchet MS, sans-serif">SHCULFEST</text>
+    <line x1="296" y1="238" x2="284" y2="148" stroke="#555" stroke-width="1.5"/><line x1="296" y1="238" x2="303" y2="132" stroke="#555" stroke-width="1.5"/>
+    <ellipse cx="284" cy="128" rx="15" ry="19" fill="#ff4d6d" stroke="#1b1d3a" stroke-width="2"/>
+    <ellipse cx="304" cy="114" rx="15" ry="19" fill="#2f7bff" stroke="#1b1d3a" stroke-width="2"/>
+    <rect x="319" y="240" width="10" height="34" rx="4" fill="#1b1d3a"/><rect x="333" y="240" width="10" height="34" rx="4" fill="#1b1d3a"/>
+    <line x1="315" y1="206" x2="296" y2="238" stroke="#1b1d3a" stroke-width="11" stroke-linecap="round"/><line x1="315" y1="206" x2="296" y2="238" stroke="#f1c27d" stroke-width="7" stroke-linecap="round"/>
+    <line x1="346" y1="204" x2="372" y2="160" stroke="#1b1d3a" stroke-width="11" stroke-linecap="round"/><line x1="346" y1="204" x2="372" y2="160" stroke="#f1c27d" stroke-width="7" stroke-linecap="round"/>
+    <rect x="312" y="196" width="38" height="50" rx="10" fill="#ff8a00" stroke="#1b1d3a" stroke-width="3"/>
+    <circle cx="331" cy="176" r="21" fill="#f1c27d" stroke="#1b1d3a" stroke-width="3"/>
+    <path d="M310 172 Q312 150 331 152 Q351 150 352 172 Q341 161 331 164 Q319 161 310 172 Z" fill="#6b3e1d"/>
+    <circle cx="324" cy="178" r="2.6" fill="#1b1d3a"/><circle cx="338" cy="178" r="2.6" fill="#1b1d3a"/>
+    <path d="M323 186 Q331 193 339 186" stroke="#1b1d3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    ${fingersDark}${fingersSkin}
+    <circle cx="${cx}" cy="${cy}" r="11" fill="#f1c27d" stroke="#1b1d3a" stroke-width="2.5"/>
+    <line x1="430" y1="262" x2="410" y2="242" stroke="#1b1d3a" stroke-width="9" stroke-linecap="round"/><line x1="430" y1="262" x2="410" y2="242" stroke="#b5651d" stroke-width="5" stroke-linecap="round"/>
+    ${legs}
+    <ellipse cx="468" cy="266" rx="42" ry="18" fill="#b5651d" stroke="#1b1d3a" stroke-width="3"/>
+    <circle cx="515" cy="247" r="16" fill="#b5651d" stroke="#1b1d3a" stroke-width="3"/>
+    <ellipse cx="508" cy="240" rx="6" ry="11" fill="#8a4b17" transform="rotate(25 508 240)"/>
+    <circle cx="520" cy="243" r="2.6" fill="#1b1d3a"/><circle cx="530" cy="250" r="3.6" fill="#1b1d3a"/>
+    <g fill="none" stroke="#ff2d55" stroke-width="5" pointer-events="none">
+      <rect id="mark-text" x="258" y="30" width="264" height="70" rx="12" display="none"/>
+      <circle id="mark-hand" cx="378" cy="142" r="38" display="none"/>
+      <ellipse id="mark-dog" cx="472" cy="268" rx="70" ry="46" display="none"/>
+    </g>
+    <rect data-err="text" x="262" y="34" width="256" height="62" fill="transparent"/>
+    <circle data-err="hand" cx="378" cy="142" r="34" fill="transparent"/>
+    <ellipse data-err="dog" cx="472" cy="270" rx="64" ry="42" fill="transparent"/>
+  </svg>`;
+}
+function kiSpot(){
+  steps('ki', 2, 4); K.found = {};
+  $('b-ki').innerHTML = `<div class="panel">
+    <h3>Schritt 3: Echt oder KI? 🔍</h3>
+    <p>Eine KI kann Bilder erfinden, die fast echt aussehen. Dieses Bild vom Schulfest hat eine KI gemalt, aber sie hat <b>3 Fehler</b> gemacht. Findest du sie? Klicke auf die Fehler!</p>
+    <div class="pill" id="sp-count">Gefunden: 0 von 3</div>
+    <div class="spot">${spotSVG()}</div>
+    <div id="sp-fb" class="msg"></div>
+    <div id="sp-next"></div>
+  </div>`;
+  $('spot-svg').addEventListener('click', spotClick);
+}
+function spotClick(e){
+  const t = e.target.closest('[data-err]');
+  const fb = $('sp-fb');
+  if(!t){ fb.className = 'msg warn'; fb.textContent = '🤔 Hmm, das sieht ganz normal aus. Schau genau hin!'; return; }
+  const id = t.dataset.err;
+  if(K.found[id]) return;
+  K.found[id] = true;
+  $('mark-' + id).setAttribute('display', 'inline');
+  fb.className = 'msg good'; fb.innerHTML = SPOT_TXT[id];
+  const n = Object.keys(K.found).length;
+  $('sp-count').textContent = `Gefunden: ${n} von 3`;
+  if(n === 3){
+    $('sp-next').innerHTML = `<div class="lesson">💡 <b>Tipp für Detektive:</b> KI-Bilder erkennst du oft an komischen Händen, verdrehter Schrift oder seltsamen Körpern. Nicht alles, was echt aussieht, ist auch echt!</div><div class="btnrow"><button class="btn" onclick="kiQuiz()">Weiter ➡️</button></div>`;
+  }
+}
+function kiQuiz(){ K.q = 0; K.qs = 0; kiQ(); }
+function kiQ(){
+  steps('ki', 3, 4);
+  const q = KI_Q[K.q];
+  $('b-ki').innerHTML = `<div class="panel narrow center">
+    <h3>Schritt 4: Stimmt das? ✔️</h3>
+    <div class="pill">Aussage ${K.q+1} von ${KI_Q.length}</div>
+    <div class="case">„${q[0]}“</div>
+    <div class="btnrow" id="q-btns"><button class="btn okbtn" onclick="kiA(true)">✅ Stimmt</button><button class="btn badbtn" onclick="kiA(false)">❌ Stimmt nicht</button></div>
+    <div id="q-fb"></div>
+  </div>`;
+}
+function kiA(v){
+  const q = KI_Q[K.q], ok = v === q[1]; if(ok) K.qs++;
+  $('q-btns').innerHTML = '';
+  const last = K.q === KI_Q.length - 1;
+  $('q-fb').innerHTML = `<div class="fb ${ok ? 'good' : 'bad'}"><b>${ok ? '✅ Richtig!' : '❌ Nicht ganz.'}</b> Die Aussage ${q[1] ? '<b>stimmt</b>' : '<b>stimmt nicht</b>'}. ${q[2]}</div>` +
+    (last ? `<p>Du hast ${K.qs} von ${KI_Q.length} Aussagen richtig eingeschätzt.</p><div class="btnrow"><button class="btn" onclick="complete('ki')">Mission abschließen ✅</button></div>`
+          : `<div class="btnrow"><button class="btn" onclick="kiNextQ()">Weiter ➡️</button></div>`);
+}
+function kiNextQ(){ K.q++; kiQ(); }
+
+/* ---------- BONUS: PIXEL ---------- */
+const SMILEY = ['0000000','0110110','0110110','0000000','1000001','0100010','0011100'];
+function pixelInit(){ P.mode = 'decode'; P.g = Array(49).fill(0); pixelRender(); }
+function codeHTML(str){ return [...str].map(d => `<i class="${d === '1' ? 'one' : ''}">${d}</i>`).join(''); }
+function pixelRender(){
+  const dec = P.mode === 'decode';
+  steps('pixel', dec ? 0 : 1, 2);
+  let rows = '';
+  for(let r = 0; r < 7; r++){
+    const code = dec ? SMILEY[r] : P.g.slice(r*7, r*7+7).join('');
+    rows += `<div class="pcode" id="pc${r}">${codeHTML(code)}</div>`;
+    for(let c = 0; c < 7; c++){ const i = r*7 + c; rows += `<div class="px${P.g[i] ? ' on' : ''}" data-i="${i}"></div>`; }
+  }
+  $('b-pixel').innerHTML = `<div class="pixel-wrap">
+    <div class="panel">
+      <h3>${dec ? 'Schritt 1: Knack den Geheim-Code! 🔓' : 'Schritt 2: Dein eigenes Pixelbild 🎨'}</h3>
+      ${dec
+        ? `<p>Computer speichern Bilder als winzige Kästchen. Die heißen <b>Pixel</b>. Für jedes Pixel merkt sich der Computer eine Zahl: <b>1</b> heißt „anmalen“, <b>0</b> heißt „leer lassen“.</p>
+           <p>Links steht der Geheim-Code für jede Zeile. Male alle Kästchen an, bei denen eine <b>1</b> steht. Was ist das Geheimbild?</p>
+           <p class="muted small">Tipp: Klick auf ein Kästchen zum Anmalen. Nochmal klicken macht es wieder leer.</p>`
+        : `<p>Jetzt bist du dran! Male ein eigenes Bild, zum Beispiel ein Herz, einen Pfeil oder einen Buchstaben. Der Computer schreibt den Code dazu, und zwar live!</p>
+           <p>Dein Bild kommt auf dein <b>Diplom</b>. 🏆</p>
+           <p class="muted small">Tipp: Du kannst auch mit gedrückter Maustaste malen.</p>`}
+    </div>
+    <div class="panel center">
+      <div class="pgrid" id="pgrid">${rows}</div>
+      <div id="p-fb" class="msg"></div>
+      <div class="btnrow" id="p-btns">
+        <button class="btn ghost" onclick="pxClear()">🗑️ Alles löschen</button>
+        ${dec ? `<button class="btn" onclick="pxCheck()">Prüfen 🔍</button>` : `<button class="btn" onclick="pxDone()">Fertig, ab aufs Diplom! ✅</button>`}
+      </div>
+    </div>
+  </div>`;
+  const g = $('pgrid');
+  g.addEventListener('pointerdown', pxDown);
+  g.addEventListener('pointerover', pxOver);
+}
+function pxDown(e){
+  const c = e.target.closest('.px'); if(!c) return;
+  e.preventDefault();
+  if(c.releasePointerCapture && e.pointerId !== undefined){ try{ c.releasePointerCapture(e.pointerId); }catch(err){} }
+  const i = +c.dataset.i;
+  P.paint = P.g[i] ? 0 : 1; P.down = true; pxSet(i);
+}
+function pxOver(e){ if(!P.down) return; const c = e.target.closest('.px'); if(c) pxSet(+c.dataset.i); }
+window.addEventListener('pointerup', () => { P.down = false; });
+function pxSet(i){
+  P.g[i] = P.paint;
+  const el = document.querySelector(`#pgrid .px[data-i="${i}"]`); if(el) el.classList.toggle('on', !!P.g[i]);
+  if(P.mode === 'draw'){ const r = Math.floor(i / 7); $('pc' + r).innerHTML = codeHTML(P.g.slice(r*7, r*7+7).join('')); }
+}
+function pxClear(){ P.g = Array(49).fill(0); pixelRender(); }
+function pxCheck(){
+  const target = SMILEY.join(''); let wrong = 0;
+  for(let i = 0; i < 49; i++) if(P.g[i] !== +target[i]) wrong++;
+  const fb = $('p-fb');
+  if(wrong === 0){
+    fb.className = 'msg good';
+    fb.innerHTML = '😀 Geknackt! Es ist ein <b>Smiley</b>! Genau so speichert ein Computer Bilder, nur mit viel mehr Pixeln: Ein Laptop-Bildschirm hat über <b>eine Million</b> davon!';
+    $('p-btns').innerHTML = `<button class="btn" onclick="pxDraw()">Weiter: Eigenes Bild malen ➡️</button>`;
+  } else {
+    fb.className = 'msg warn';
+    fb.textContent = `🤔 Noch ${wrong} ${wrong === 1 ? 'Kästchen stimmt' : 'Kästchen stimmen'} nicht. Vergleiche nochmal Zeile für Zeile mit dem Code!`;
+  }
+}
+function pxDraw(){ P.mode = 'draw'; P.g = Array(49).fill(0); pixelRender(); }
+function pxDone(){
+  if(!P.g.some(v => v)){ const fb = $('p-fb'); fb.className = 'msg warn'; fb.textContent = 'Male zuerst mindestens ein Kästchen an! 🎨'; return; }
+  S.art = []; for(let r = 0; r < 7; r++) S.art.push(P.g.slice(r*7, r*7+7).join(''));
+  complete('pixel');
+}
+
+/* ---------- DIPLOM ---------- */
+function certInit(){
+  if(count() < 4){ setTimeout(() => go('hub'), 0); return; }
+  $('cert-byte').innerHTML = byteSVG(96);
+  $('c-name').textContent = S.name;
+  $('c-date').textContent = 'Marbach am Neckar, ' + new Date().toLocaleDateString('de-DE', {day:'2-digit', month:'2-digit', year:'numeric'});
+  if(S.tipp){ $('c-rankbox').classList.remove('hidden'); $('c-rank').textContent = `${S.tipp.rank} (${S.tipp.best} ${S.tipp.best === 1 ? 'Wort' : 'Wörter'} in 60 Sekunden)`; }
+  else $('c-rankbox').classList.add('hidden');
+  if(S.done.pixel && S.art){
+    $('c-bonus').classList.remove('hidden');
+    $('c-art').innerHTML = S.art.join('').split('').map(d => `<i class="${d === '1' ? 'on' : ''}"></i>`).join('');
+  } else $('c-bonus').classList.add('hidden');
+}
+
+const INIT = {hub:renderHub, tipp:tippInit, robo:roboInit, safe:safeInit, ki:kiInit, pixel:pixelInit, cert:certInit};
+
+/* ---------- Start ---------- */
+$('hero-byte').innerHTML = byteSVG(200, 'float');
+$('nm').addEventListener('keydown', e => { if(e.key === 'Enter') start(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closeTeacher(); } });
+load();
+go(S.name ? 'hub' : 'start');
+</script>
+</body>
+</html>
